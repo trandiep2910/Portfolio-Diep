@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Điệp's Portfolio | Trần Tuấn Điệp</title>
+  <meta name="description" content="Portfolio kỹ thuật số của Trần Tuấn Điệp - Sinh viên Công nghệ thông tin, Đại học Công nghệ. Tổng hợp các bài tập và kỹ năng đã học được." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ===== RESET & BASE ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --cyan: #00e5ff;
+      --cyan-dim: #00b4cc;
+      --purple: #b44aff;
+      --dark-bg: #060c14;
+      --card-bg: rgba(255,255,255,0.04);
+      --card-border: rgba(0,229,255,0.15);
+      --text-primary: #e8f4f8;
+      --text-secondary: #8db4c0;
+      --nav-h: 70px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background-color: var(--dark-bg);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ===== STARFIELD BACKGROUND ===== */
+    #stars-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* ===== NAVBAR ===== */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: var(--nav-h);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 5%;
+      background: rgba(6, 12, 20, 0.85);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(0,229,255,0.12);
+      z-index: 1000;
+      transition: background 0.3s;
+    }
+
+    .nav-logo {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .nav-logo span { color: var(--cyan); }
+
+    .nav-links {
+      display: flex;
+      gap: 2.2rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.95rem;
+      letter-spacing: 0.03em;
+      transition: color 0.25s;
+      position: relative;
+      padding-bottom: 4px;
+    }
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0;
+      width: 0; height: 2px;
+      background: var(--cyan);
+      border-radius: 2px;
+      transition: width 0.3s;
+    }
+    .nav-links a:hover, .nav-links a.active {
+      color: var(--cyan);
+    }
+    .nav-links a:hover::after, .nav-links a.active::after {
+      width: 100%;
+    }
+
+    /* ===== SECTIONS ===== */
+    section {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      padding: calc(var(--nav-h) + 60px) 5% 80px;
+    }
+
+    .section-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      font-weight: 800;
+      text-align: center;
+      color: var(--cyan);
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      margin-bottom: 60px;
+      text-shadow: 0 0 30px rgba(0,229,255,0.4);
+    }
+
+    /* ===== HOME SECTION ===== */
+    #home {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .home-greeting {
+      font-size: 1.1rem;
+      color: var(--cyan);
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+      opacity: 0;
+      animation: fadeUp 0.8s 0.3s forwards;
+    }
+
+    .home-name {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(2.5rem, 7vw, 5rem);
+      font-weight: 800;
+      line-height: 1.1;
+      margin-bottom: 18px;
+      opacity: 0;
+      animation: fadeUp 0.8s 0.5s forwards;
+    }
+    .home-name .highlight { color: #ffffff; }
+
+    .home-subtitle {
+      font-size: clamp(1rem, 2.5vw, 1.3rem);
+      color: var(--text-secondary);
+      max-width: 600px;
+      line-height: 1.7;
+      margin-bottom: 40px;
+      opacity: 0;
+      animation: fadeUp 0.8s 0.7s forwards;
+    }
+
+    .home-buttons {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      justify-content: center;
+      opacity: 0;
+      animation: fadeUp 0.8s 0.9s forwards;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--cyan), var(--cyan-dim));
+      color: #060c14;
+      border: none;
+      padding: 14px 32px;
+      border-radius: 50px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 0 20px rgba(0,229,255,0.4);
+    }
+    .btn-primary:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 0 35px rgba(0,229,255,0.6);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--cyan);
+      border: 2px solid var(--cyan);
+      padding: 12px 32px;
+      border-radius: 50px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+    .btn-outline:hover {
+      background: rgba(0,229,255,0.1);
+      transform: translateY(-3px);
+    }
+
+    .scroll-indicator {
+      position: absolute;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      opacity: 0.5;
+      animation: bounce 2s infinite;
+    }
+    .scroll-indicator span {
+      font-size: 0.75rem;
+      color: var(--cyan);
+      letter-spacing: 0.1em;
+    }
+    .scroll-arrow {
+      width: 20px; height: 20px;
+      border-right: 2px solid var(--cyan);
+      border-bottom: 2px solid var(--cyan);
+      transform: rotate(45deg);
+    }
+
+    /* ===== ABOUT SECTION ===== */
+    #about .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 28px;
+      backdrop-filter: blur(8px);
+      transition: border-color 0.3s, transform 0.3s, box-shadow 0.3s;
+    }
+    .card:hover {
+      border-color: rgba(0,229,255,0.4);
+      transform: translateY(-4px);
+      box-shadow: 0 8px 32px rgba(0,229,255,0.1);
+    }
+
+    .card-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--cyan);
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .card-title .icon { font-size: 1.2rem; }
+
+    .info-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+      font-size: 0.95rem;
+    }
+    .info-row .icon-sm {
+      font-size: 1.05rem;
+      min-width: 24px;
+    }
+    .info-row .label { color: var(--text-secondary); }
+    .info-row .value { color: var(--text-primary); font-weight: 600; }
+
+    .goal-item {
+      margin-bottom: 18px;
+    }
+    .goal-item:last-child { margin-bottom: 0; }
+    .goal-label {
+      font-weight: 700;
+      color: var(--cyan);
+      margin-bottom: 6px;
+      font-size: 0.9rem;
+    }
+    .goal-text {
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      line-height: 1.65;
+    }
+
+    .check-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .check-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+    .check-list li::before {
+      content: '✅';
+      font-size: 1rem;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    /* ===== PROJECTS SECTION ===== */
+    #projects .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 28px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .project-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      overflow: hidden;
+      transition: border-color 0.3s, transform 0.3s, box-shadow 0.3s;
+      display: flex;
+      flex-direction: column;
+    }
+    .project-card:hover {
+      border-color: rgba(0,229,255,0.45);
+      transform: translateY(-6px);
+      box-shadow: 0 12px 40px rgba(0,229,255,0.15);
+    }
+
+    .project-img {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.4s;
+    }
+    .project-card:hover .project-img {
+      transform: scale(1.05);
+    }
+    .project-img-wrapper {
+      overflow: hidden;
+      height: 200px;
+      flex-shrink: 0;
+    }
+
+    .project-body {
+      padding: 22px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .project-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--cyan);
+      margin-bottom: 16px;
+      line-height: 1.35;
+    }
+
+    .project-meta {
+      margin-bottom: 10px;
+    }
+    .meta-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--cyan);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    .meta-text {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    .pdf-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: auto;
+      padding-top: 16px;
+      background: linear-gradient(135deg, var(--cyan), var(--cyan-dim));
+      color: #060c14;
+      font-weight: 700;
+      font-size: 0.85rem;
+      text-decoration: none;
+      padding: 10px 22px;
+      border-radius: 50px;
+      align-self: flex-start;
+      margin-top: 18px;
+      transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 0 16px rgba(0,229,255,0.35);
+    }
+    .pdf-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 28px rgba(0,229,255,0.55);
+    }
+    .pdf-btn svg {
+      width: 16px; height: 16px;
+      fill: #060c14;
+    }
+
+    /* ===== SUMMARY SECTION ===== */
+    #summary .summary-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    /* ===== FOOTER ===== */
+    footer {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 30px 5%;
+      border-top: 1px solid rgba(0,229,255,0.1);
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+    }
+    footer span { color: var(--cyan); }
+
+    /* ===== ANIMATIONS ===== */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes bounce {
+      0%, 100% { transform: translateX(-50%) translateY(0); }
+      50% { transform: translateX(-50%) translateY(8px); }
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 900px) {
+      #about .about-grid,
+      #summary .summary-grid {
+        grid-template-columns: 1fr;
+      }
+      #projects .projects-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    @media (max-width: 600px) {
+      #projects .projects-grid {
+        grid-template-columns: 1fr;
+      }
+      .nav-links { gap: 1.2rem; }
+      .nav-links a { font-size: 0.82rem; }
+    }
+
+    /* Divider glow */
+    .glow-divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+      opacity: 0.3;
+      margin: 0 5%;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Starfield Canvas -->
+<canvas id="stars-canvas"></canvas>
+
+<!-- ===== NAVBAR ===== -->
+<nav id="navbar">
+  <a class="nav-logo" onclick="scrollTo('home')">
+    <span>Điệp's</span> Portfolio
+  </a>
+  <ul class="nav-links">
+    <li><a href="#home" id="nav-home" class="active" onclick="setActive(this)">Home</a></li>
+    <li><a href="#about" id="nav-about" onclick="setActive(this)">About</a></li>
+    <li><a href="#projects" id="nav-projects" onclick="setActive(this)">Projects</a></li>
+    <li><a href="#summary" id="nav-summary" onclick="setActive(this)">Summary</a></li>
+  </ul>
+</nav>
+
+<!-- ===== HOME SECTION ===== -->
+<section id="home">
+  <p class="home-greeting">👋 Xin chào, tôi là</p>
+  <h1 class="home-name">Trần Tuấn <span class="highlight">Điệp</span></h1>
+  <p class="home-subtitle">
+    Sinh viên ngành <strong style="color:var(--cyan)">Công nghệ Thông tin</strong> — Đại học Công nghệ.<br/>
+    Đây là Portfolio Kỹ thuật số tổng hợp hành trình học tập và phát triển kỹ năng số của tôi.
+  </p>
+  <div class="home-buttons">
+    <a href="#projects" class="btn-primary">Xem Dự Án</a>
+    <a href="#about" class="btn-outline">Về Tôi</a>
+  </div>
+  <div class="scroll-indicator">
+    <span>SCROLL</span>
+    <div class="scroll-arrow"></div>
+  </div>
+</section>
+
+<div class="glow-divider"></div>
+
+<!-- ===== ABOUT SECTION ===== -->
+<section id="about">
+  <h2 class="section-title">About</h2>
+  <div class="about-grid">
+
+    <!-- Card 1: Thông tin cá nhân -->
+    <div class="card reveal">
+      <div class="card-title"><span class="icon">👤</span> Thông Tin Cá Nhân</div>
+      <div class="info-row">
+        <span class="icon-sm">🪪</span>
+        <span class="label">Họ và tên:</span>
+        <span class="value">Trần Tuấn Điệp</span>
+      </div>
+      <div class="info-row">
+        <span class="icon-sm">🏛️</span>
+        <span class="label">Trường:</span>
+        <span class="value">Đại học Công nghệ</span>
+      </div>
+      <div class="info-row">
+        <span class="icon-sm">💻</span>
+        <span class="label">Ngành học:</span>
+        <span class="value">Công nghệ Thông tin</span>
+      </div>
+      <div class="info-row">
+        <span class="icon-sm">❤️</span>
+        <span class="label">Sở thích:</span>
+        <span class="value">Lập trình, Công nghệ, AI</span>
+      </div>
+    </div>
+
+    <!-- Card 2: Mục tiêu phát triển -->
+    <div class="card reveal">
+      <div class="card-title"><span class="icon">🎯</span> Mục Tiêu Phát Triển</div>
+      <div class="goal-item">
+        <div class="goal-label">Ngắn hạn</div>
+        <div class="goal-text">Hoàn thành tốt các môn học hiện tại, nắm vững kiến thức về phần cứng, phần mềm và các công cụ AI cơ bản. Xây dựng portfolio ấn tượng.</div>
+      </div>
+      <div class="goal-item">
+        <div class="goal-label">Dài hạn</div>
+        <div class="goal-text">Trở thành một chuyên gia linh hoạt trong thời đại số, có thể ứng dụng hiệu quả công nghệ vào môi trường làm việc thực tế và tạo ra giá trị.</div>
+      </div>
+      <div class="goal-item">
+        <div class="goal-label">Phát triển cá nhân</div>
+        <div class="goal-text">Nâng cao kỹ năng làm việc nhóm trực tuyến, cải thiện khả năng giao tiếp kỹ thuật số và ý thức bảo mật, liêm chính học thuật.</div>
+      </div>
+    </div>
+
+    <!-- Card 3: Mục tiêu Portfolio -->
+    <div class="card reveal" style="grid-column: 1 / -1;">
+      <div class="card-title"><span class="icon">📋</span> Mục Tiêu Portfolio</div>
+      <ul class="check-list">
+        <li>Trưng bày các kỹ năng kỹ thuật số đã học được trong suốt khóa học.</li>
+        <li>Lưu trữ các sản phẩm học tập để dễ dàng truy cập và chia sẻ.</li>
+        <li>Chia sẻ quá trình học tập và phát triển cá nhân một cách minh bạch.</li>
+        <li>Cung cấp bằng chứng về năng lực và tiến bộ học tập của bản thân.</li>
+      </ul>
+    </div>
+
+  </div>
+</section>
+
+<div class="glow-divider"></div>
+
+<!-- ===== PROJECTS SECTION ===== -->
+<section id="projects">
+  <h2 class="section-title">Projects</h2>
+  <div class="projects-grid">
+
+    <!-- Bài 1 -->
+    <div class="project-card reveal">
+      <div class="project-img-wrapper">
+        <img class="project-img" src="bai1.png" alt="Bài 1 - Máy tính và Thiết bị ngoại vi" />
+      </div>
+      <div class="project-body">
+        <div class="project-title">Bài 1: Máy tính &amp; Thiết bị ngoại vi</div>
+        <div class="project-meta">
+          <div class="meta-label">Mục tiêu</div>
+          <div class="meta-text">Hiểu cấu trúc máy tính, thiết bị đầu vào/ra/lưu trữ và vai trò của từng thiết bị.</div>
+        </div>
+        <div class="project-meta">
+          <div class="meta-label">Quá trình</div>
+          <div class="meta-text">Nghiên cứu kiến trúc máy tính, thu thập hình ảnh và phân tích thành phần hệ thống.</div>
+        </div>
+        <div class="project-meta">
+          <div class="meta-label">Kết quả</div>
+          <div class="meta-text">Tạo báo cáo chi tiết về linh kiện phần cứng máy tính và sơ đồ hoạt động.</div>
+        </div>
+        <a class="pdf-btn" href="https://drive.google.com/file/d/1XEalfXWp0TMgOXXd5vfa1UztPhP9kOmH/view?usp=drive_link" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm-1 7V3.5L18.5 9H13zm-2 6h-2v-1h2v1zm0-3H7v-1h4v1zm6 3h-5v-1h5v1zm0-3h-5v-1h5v1z"/></svg>
+          Xem PDF
+        </a>
+      </div>
+    </div>
+
+    <!-- Bài 2 -->
+    <div class="project-card reveal">
+      <div class="project-img-wrapper">
+        <img class="project-img" src="bai2.png" alt="Bài 2 - Khai thác dữ liệu và Thông tin" />
+      </div>
+      <div class="project-body">
+        <div class="project-title">Bài 2: Khai thác dữ liệu &amp; Thông tin</div>
+        <div class="project-meta">
+          <div class="meta-label">Mục tiêu</div>
+          <div class="meta-text">Kỹ năng tìm kiếm, sử dụng toán tử (site, filetype, intitle, inurl) và đánh giá độ tin cậy.</div>
+        </div>
+        <div class="project-meta">
+          <div class="meta-label">Quá trình</div>
+          <div class="meta-text">Thực hành các truy vấn nâng cao trên Google, lọc thông tin và phân tích nguồn.</div>
+        </div>
+        <div class="project-meta">
+          <div class="meta-label">Kết quả</div>
+          <div class="meta-text">Tập hợp các kết quả tìm kiếm chính xác và báo cáo đánh giá nguồn uy tín.</div>
+        </div>
+        <a class="pdf-btn" href="https://drive.google.com/file/d/1dE0gJpSHB3EG78J8kmg1GYTjajQJtLa9/view?usp=sharing" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm-1 7V3.5L18.5 9H13zm-2 6h-2v-1h2v1zm0-3H7v-1h4v1zm6 3h-5v-1h5v1zm0-3h-5v-1h5v1z"/></svg>
+          Xem PDF
+        </a>
+      </div>
+    </div>
+
+    <!-- Bài 3 -->
+    <div class="project-card reveal">
+      <div class="project-img-wrapper">
+        <img class="project-img" src="bai3.png" alt="Bài 3 - Tổng quan về Trí tuệ Nhân tạo" />
+      </div>
+      <div class="project-body">
+        <div class="project-title">Bài 3: Tổng quan về Trí tuệ Nhân tạo</div>
+        <div class="project-meta">
+          <div class="meta-label">Mục tiêu</div>
+          <div class="meta-text">Hiểu khái niệm AI, các ứng dụng, lợi ích và hạn chế qua ví dụ thực tế.</div>
+        </div>
+        <div class="project-meta">
+          <div class="meta-label">Quá trình</div>
+          <div class="meta-text">Khảo sát các công cụ AI phổ biến (ChatGPT, Gemini), phân tích điểm mạnh/yếu.</div>
+        </div>
+        <div class="project-meta">
+          <div class="meta-label">Kết quả</div>
+          <div class="meta-text">Báo cáo tổng quan về ảnh hưởng của AI trong cuộc sống và công việc.</div>
+        </div>
+        <a class="pdf-btn" href="https://drive.google.com/file/d/1A87-vdSkXIMDKw07FbZRRUE1DNy4xQch/view?usp=sharing" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm-1 7V3.5L18.5 9H13zm-2 6h-2v-1h2v1zm0-3H7v-1h4v1zm6 3h-5v-1h5v1zm0-3h-5v-1h5v1z"/></svg>
+          Xem PDF
+        </a>
+      </div>
+    </div>
+
+    <!-- Bài 4 -->
+    <div class="project-card reveal">
+      <div class="project-img-wrapper">
+        <img class="project-img" src="bai4.png" alt="Bài 4 - Giao tiếp và Hợp tác trong Môi trường Số" />
+      </div>
+      <div class="project-body">
+        <div class="project-title">Bài 4: Giao tiếp &amp; Hợp tác trong Môi trường Số</div>
+        <div class="project-meta">
+          <div class="meta-label">Mục tiêu</div>
+          <div class="meta-text">Minh chứng về việc sử dụng công cụ quản lý dự án nhóm và cách phối hợp trực tuyến.</div>
+        </div>
+        <div class="project-meta">
+          <div class="meta-label">Quá trình</div>
+          <div class="meta-text">Thực hành làm việc nhóm qua Google Meet, Trello và các nền tảng cộng tác số.</div>
+        </div>
+        <div class="project-meta">
+          <div class="meta-label">Kết quả</div>
+          <div class="meta-text">Tổng kết kinh nghiệm sử dụng công cụ số để làm việc nhóm hiệu quả.</div>
+        </div>
+        <a class="pdf-btn" href="https://drive.google.com/file/d/1xlfRYNlIvYsx7tQmOTfsNoadzqTBFJES/view?usp=sharing" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm-1 7V3.5L18.5 9H13zm-2 6h-2v-1h2v1zm0-3H7v-1h4v1zm6 3h-5v-1h5v1zm0-3h-5v-1h5v1z"/></svg>
+          Xem PDF
+        </a>
+      </div>
+    </div>
+
+    <!-- Bài 5 -->
+    <div class="project-card reveal">
+      <div class="project-img-wrapper">
+        <img class="project-img" src="bai5.png" alt="Bài 5 - Sáng tạo Nội dung Số" />
+      </div>
+      <div class="project-body">
+        <div class="project-title">Bài 5: Sáng tạo Nội dung Số</div>
+        <div class="project-meta">
+          <div class="meta-label">Mục tiêu</div>
+          <div class="meta-text">Trưng bày sản phẩm nội dung số hoàn thiện (hình ảnh, video hoặc bài viết) được hỗ trợ bởi AI.</div>
+        </div>
+        <div class="project-meta">
+          <div class="meta-label">Quá trình</div>
+          <div class="meta-text">Sử dụng các công cụ AI tạo sinh để tạo nội dung sáng tạo và tinh chỉnh chất lượng đầu ra.</div>
+        </div>
+        <div class="project-meta">
+          <div class="meta-label">Kết quả</div>
+          <div class="meta-text">Bộ sản phẩm nội dung số chất lượng cao được tạo ra với sự hỗ trợ của AI tạo sinh.</div>
+        </div>
+        <a class="pdf-btn" href="https://drive.google.com/file/d/1m7SYzxPN5AjCsjZnVwVQTKhaoQThpfQc/view?usp=sharing" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm-1 7V3.5L18.5 9H13zm-2 6h-2v-1h2v1zm0-3H7v-1h4v1zm6 3h-5v-1h5v1zm0-3h-5v-1h5v1z"/></svg>
+          Xem PDF
+        </a>
+      </div>
+    </div>
+
+    <!-- Bài 6 -->
+    <div class="project-card reveal">
+      <div class="project-img-wrapper">
+        <img class="project-img" src="bai6.png" alt="Bài 6 - An toàn và Liêm chính Học thuật" />
+      </div>
+      <div class="project-body">
+        <div class="project-title">Bài 6: An toàn &amp; Liêm chính Học thuật trong Môi trường Số</div>
+        <div class="project-meta">
+          <div class="meta-label">Mục tiêu</div>
+          <div class="meta-text">Trình bày bộ nguyên tắc cá nhân về sử dụng AI có trách nhiệm dựa trên các nghiên cứu đã thực hiện.</div>
+        </div>
+        <div class="project-meta">
+          <div class="meta-label">Quá trình</div>
+          <div class="meta-text">Nghiên cứu các quy tắc đạo đức AI, phân tích tình huống thực tế và xây dựng nguyên tắc cá nhân.</div>
+        </div>
+        <div class="project-meta">
+          <div class="meta-label">Kết quả</div>
+          <div class="meta-text">Bộ nguyên tắc đạo đức AI cá nhân toàn diện và báo cáo về an toàn học thuật.</div>
+        </div>
+        <a class="pdf-btn" href="https://drive.google.com/file/d/1KMs4By7gnId5IIrIKwHNSoZIYNZphChy/view?usp=sharing" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm-1 7V3.5L18.5 9H13zm-2 6h-2v-1h2v1zm0-3H7v-1h4v1zm6 3h-5v-1h5v1zm0-3h-5v-1h5v1z"/></svg>
+          Xem PDF
+        </a>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div class="glow-divider"></div>
+
+<!-- ===== SUMMARY SECTION ===== -->
+<section id="summary">
+  <h2 class="section-title">Summary</h2>
+  <div class="summary-grid">
+
+    <!-- Card 1: Những gì tôi tiếp thu được -->
+    <div class="card reveal">
+      <div class="card-title"><span class="icon">💡</span> Những Gì Tôi Tiếp Thu Được</div>
+      <div class="goal-item">
+        <div class="goal-label">Về tư duy</div>
+        <div class="goal-text">Biết cách đặt câu hỏi đúng trước khi tìm kiếm thông tin — không còn "gõ đại" mà có chiến lược rõ ràng với từng loại nhu cầu tra cứu.</div>
+      </div>
+      <div class="goal-item">
+        <div class="goal-label">Về công cụ</div>
+        <div class="goal-text">Thành thạo sử dụng các nền tảng AI thế hệ mới như ChatGPT, Gemini không chỉ để hỏi đáp mà còn để phân tích, so sánh và tạo ra nội dung.</div>
+      </div>
+      <div class="goal-item">
+        <div class="goal-label">Về cộng tác</div>
+        <div class="goal-text">Nhận ra rằng làm việc nhóm trực tuyến cần kỷ luật và công cụ phù hợp — Trello, Google Meet không thay thế giao tiếp, chúng bổ trợ cho nó.</div>
+      </div>
+    </div>
+
+    <!-- Card 2: Rào cản & Cách vượt qua -->
+    <div class="card reveal">
+      <div class="card-title"><span class="icon">⚡</span> Rào Cản &amp; Cách Vượt Qua</div>
+      <div class="goal-item">
+        <div class="goal-label">Mất phương hướng lúc đầu</div>
+        <div class="goal-text">Lần đầu tiếp xúc khối lượng kiến thức lớn về công nghệ số trong thời gian ngắn khiến tôi bị ngợp — nhưng việc chia nhỏ từng bài đã giúp tôi tập trung hơn.</div>
+      </div>
+      <div class="goal-item">
+        <div class="goal-label">Đánh giá nguồn thông tin</div>
+        <div class="goal-text">Phân biệt nguồn đáng tin cậy trên mạng là kỹ năng khó — tôi đã luyện tập bằng cách kiểm chứng chéo từ ít nhất 2-3 nguồn độc lập trước khi kết luận.</div>
+      </div>
+    </div>
+
+    <!-- Card 3: Điểm nhấn & Bước ngoặt -->
+    <div class="card reveal">
+      <div class="card-title"><span class="icon">🚀</span> Điểm Nhấn &amp; Bước Ngoặt</div>
+      <div class="goal-item">
+        <div class="goal-label">Kỹ năng thay đổi cách làm việc</div>
+        <div class="goal-text">Prompt Engineering từ Bài 5 — hiểu cách "giao tiếp" với AI đã thay đổi hoàn toàn hiệu suất học tập của tôi, tiết kiệm thời gian đáng kể.</div>
+      </div>
+      <div class="goal-item">
+        <div class="goal-label">Nhận thức quan trọng nhất</div>
+        <div class="goal-text">Bài 6 giúp tôi hiểu: sức mạnh của AI tỉ lệ thuận với trách nhiệm của người dùng. Tôi cam kết sử dụng công nghệ một cách trung thực và có đạo đức.</div>
+      </div>
+    </div>
+
+    <!-- Card 4: Hướng đi phía trước -->
+    <div class="card reveal">
+      <div class="card-title"><span class="icon">🗺️</span> Hướng Đi Phía Trước</div>
+      <div class="goal-item">
+        <div class="goal-label">Học kỳ tiếp theo</div>
+        <div class="goal-text">Đưa các kỹ năng số vào thực tế học tập — áp dụng tìm kiếm nâng cao, tổng hợp AI và quản lý nhóm vào mọi môn học chứ không chỉ môn này.</div>
+      </div>
+      <div class="goal-item">
+        <div class="goal-label">Mục tiêu chuyên môn</div>
+        <div class="goal-text">Bắt đầu học lập trình Python — nền tảng để tôi tiến vào Data Science và AI, không chỉ dừng lại ở vai trò người dùng công nghệ.</div>
+      </div>
+      <div class="goal-item">
+        <div class="goal-label">Portfolio này</div>
+        <div class="goal-text">Sẽ tiếp tục cập nhật và mở rộng sau mỗi học kỳ — một hồ sơ số sống động phản ánh quá trình phát triển của tôi theo thời gian.</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer>
+  <p>© 2026 <span>Trần Tuấn Điệp</span> · Portfolio Kỹ thuật số · Đại học Công nghệ</p>
+</footer>
+
+<!-- ===== SCRIPTS ===== -->
+<script>
+  // ===== STARFIELD =====
+  const canvas = document.getElementById('stars-canvas');
+  const ctx = canvas.getContext('2d');
+  let stars = [];
+
+  function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = document.body.scrollHeight;
+  }
+
+  function createStars(count) {
+    stars = [];
+    for (let i = 0; i < count; i++) {
+      stars.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 1.5 + 0.2,
+        alpha: Math.random(),
+        speed: Math.random() * 0.005 + 0.002
+      });
+    }
+  }
+
+  function drawStars() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    stars.forEach(s => {
+      s.alpha += s.speed;
+      if (s.alpha > 1 || s.alpha < 0) s.speed *= -1;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(200, 240, 255, ${Math.abs(Math.sin(s.alpha))})`;
+      ctx.fill();
+    });
+    requestAnimationFrame(drawStars);
+  }
+
+  resizeCanvas();
+  createStars(220);
+  drawStars();
+  window.addEventListener('resize', () => { resizeCanvas(); createStars(220); });
+
+  // ===== SCROLL REVEAL =====
+  const revealEls = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => entry.target.classList.add('visible'), i * 80);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  revealEls.forEach(el => observer.observe(el));
+
+  // ===== ACTIVE NAV =====
+  function setActive(el) {
+    document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+    el.classList.add('active');
+  }
+
+  const sections = document.querySelectorAll('section[id]');
+  window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(sec => {
+      if (window.scrollY >= sec.offsetTop - 120) current = sec.id;
+    });
+    document.querySelectorAll('.nav-links a').forEach(a => {
+      a.classList.remove('active');
+      if (a.getAttribute('href') === '#' + current) a.classList.add('active');
+    });
+  });
+</script>
+
+</body>
+</html>
